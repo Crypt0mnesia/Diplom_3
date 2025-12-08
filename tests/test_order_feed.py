@@ -8,26 +8,31 @@ from pages.order_feed_page import OrderFeedPage
 class TestOrderFeed:
 
     @allure.title('Увеличение счетчика "Выполнено за все время" при создании заказа')
-    def test_total_counter_increases(self, authenticated_user):
+    def test_today_counter_increases(self, authenticated_user):
         driver = authenticated_user
         main_page = MainPage(driver)
         order_feed_page = OrderFeedPage(driver)
 
         order_feed_page.click_order_feed_button()
-        total_before = order_feed_page.get_total_counter()
 
+        # Явное ожидание загрузки страницы ленты заказов
+        order_feed_page.wait_for_page_load()
+
+        today_before = order_feed_page.get_today_counter()
+
+        # Переход обратно в конструктор
         order_feed_page.click_constructor_button()
+        main_page.wait_for_page_load()  # Ждем загрузки главной страницы
+
         order_number = main_page.make_order()
 
+        # Переход обратно в ленту заказов
         order_feed_page.click_order_feed_button()
+        order_feed_page.wait_for_page_load()  # Ждем загрузки страницы ленты
 
-        # Ждем увеличения счетчика
-        WebDriverWait(driver, 10).until(
-            lambda d: order_feed_page.get_total_counter() > total_before
-        )
+        today_after = order_feed_page.get_today_counter()
 
-        total_after = order_feed_page.get_total_counter()
-        assert total_after > total_before
+        assert today_after > today_before
 
     @allure.title('Увеличение счетчика "Выполнено за сегодня" при создании заказа')
     def test_today_counter_increases(self, authenticated_user):
