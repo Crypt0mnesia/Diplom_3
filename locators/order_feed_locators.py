@@ -1,6 +1,5 @@
 from selenium.webdriver.common.by import By
 
-
 class OrderFeedLocators:
     PAGE_TITLE = (By.XPATH, "//h1[contains(text(), 'Лента заказов')]")
     TOTAL_COUNTER = (By.XPATH, "//p[contains(text(), 'Выполнено за все время:')]/following-sibling::p[contains(@class, 'OrderFeed_number__2MbrQ')]")

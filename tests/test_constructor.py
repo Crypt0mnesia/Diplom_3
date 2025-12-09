@@ -1,8 +1,6 @@
 import allure
-import pytest
 from pages.main_page import MainPage
 from locators.main_page_locators import MainPageLocators
-from locators.header_locators import HeaderLocators
 from helpers.urls import MAIN
 
 
@@ -51,12 +49,11 @@ class TestConstructor:
         main_page.close_modal()
         assert not main_page.is_modal_visible()
 
-    @allure.title('Увеличение счетчика ингредиента при добавлении в заказ')
     def test_ingredient_counter_increases(self, driver):
         main_page = MainPage(driver)
         main_page.open()
 
-        initial_counter = main_page.get_counter_value()
+        counter_before = main_page.get_counter_value()
         main_page.add_ingredient_to_constructor()
-        new_counter = main_page.get_counter_value()
-        assert new_counter == 2
+        counter_after = main_page.get_counter_value()
+        assert counter_after > counter_before

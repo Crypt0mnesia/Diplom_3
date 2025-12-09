@@ -1,6 +1,7 @@
 import allure
-from .base_page import BasePage
+from pages.base_page import BasePage
 from locators.auth_locators import AuthLocators
+from locators.main_page_locators import MainPageLocators
 from helpers.urls import LOGIN
 
 
@@ -15,4 +16,4 @@ class LoginPage(BasePage):
     def login(self, email, password):
         self.input_text(AuthLocators.EMAIL_INPUT, email)
         self.input_text(AuthLocators.PASSWORD_INPUT, password)
-        self.click(AuthLocators.LOGIN_BUTTON)
+        self.safe_click(AuthLocators.LOGIN_BUTTON, MainPageLocators.OVERLAY)

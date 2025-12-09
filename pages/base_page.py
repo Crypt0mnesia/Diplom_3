@@ -1,9 +1,7 @@
 import allure
 from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.common.exceptions import TimeoutException
 from seletools.actions import drag_and_drop
-
 from helpers.data import TIMEOUT
 
 
@@ -41,24 +39,16 @@ class BasePage:
         return self.wait_for_element(locator).text
 
     @allure.step('Проверить видимость элемента')
-    def is_visible(self, locator, timeout=1):
-        try:
-            WebDriverWait(self.driver, timeout).until(
-                EC.visibility_of_element_located(locator)
-            )
-            return True
-        except TimeoutException:
+    def is_visible(self, locator):
+        elements = self.driver.find_elements(*locator)
+        if not elements:
             return False
+        return elements[0].is_displayed()
 
     @allure.step('Перетащить элемент')
     def drag_and_drop_element(self, source_locator, target_locator):
         source = self.wait_for_element(source_locator)  # Ждем источник
         target = self.wait_for_element(target_locator)  # Ждем цель
-
-        # Логирование для отладки
-        print(f"Source: {source.location}, Target: {target.location}")
-
-        # Используем seletools
         drag_and_drop(self.driver, source, target)
 
     @allure.step('Выполнить JavaScript скрипт')
@@ -66,28 +56,15 @@ class BasePage:
         return self.driver.execute_script(script, *args)
 
     @allure.step('Дождаться полного исчезновения оверлея')
-    def wait_for_overlay_to_disappear(self, overlay_locator, timeout=10):
-        """
-        Ждет, пока оверлей станет невидимым И перестанет блокировать события.
-        """
-        try:
-            # Ждем невидимости элемента оверлея (не родителя)
-            WebDriverWait(self.driver, timeout).until(
-                EC.invisibility_of_element_located(overlay_locator)
-            )
-        except:
-            # Если оверлея нет или он быстро исчез - просто продолжаем
-            pass
+    def wait_for_overlay_to_disappear(self, overlay_locator, timeout=TIMEOUT):
+        WebDriverWait(self.driver, timeout).until(
+            EC.invisibility_of_element_located(overlay_locator)
+        )
 
     @allure.step('Кликнуть с ожиданием оверлея')
     def safe_click(self, locator, overlay_locator=None, timeout=10):
-        """
-        Безопасный клик, который ждет исчезновения оверлея.
-        """
         if overlay_locator:
             self.wait_for_overlay_to_disappear(overlay_locator, timeout)
-
-        # Стандартный клик после того, как оверлей ушел
         self.click(locator, timeout)
 
     @allure.step('Ожидать наличия элемента в DOM')
@@ -95,3 +72,14 @@ class BasePage:
         return WebDriverWait(self.driver, timeout).until(
             EC.presence_of_element_located(locator)
         )
+
+    @allure.step('Дождаться появления текста в элементе')
+    def wait_for_text_in_element(self, locator, text, timeout=TIMEOUT):
+        return bool(WebDriverWait(self.driver, timeout).until(
+            EC.text_to_be_present_in_element(locator, text)
+        ))
+
+    @allure.step('Дождаться кастомного условия')
+    def wait_for_custom_condition(self, condition, timeout=TIMEOUT):
+        from selenium.webdriver.support.wait import WebDriverWait
+        return WebDriverWait(self.driver, timeout).until(condition)

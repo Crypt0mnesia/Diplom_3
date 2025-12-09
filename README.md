@@ -1,4 +1,5 @@
 # Дипломный проект. Задание 3. UI-тесты для Stellar Burgers
+
 <hr>
 
 
@@ -94,8 +95,8 @@
 ### 1. Клонирование и настройка
 ```bash
 # Клонирование
-git clone [ссылка на репозиторий]
-cd [название репозитория]
+git clone https://github.com/Crypt0mnesia/Diplom_3
+cd Diplom_3
 
 # Создание виртуального окружения
 python -m venv .venv
@@ -129,3 +130,11 @@ allure generate allure-results -o allure-report --clean
 allure open allure-report
 # или откройте файл allure-report/index.html в браузере
 ```
+
+
+
+**Автор: Ольга Песоцкая**
+
+Курс: Яндекс Практикум, "Инженер по тестированию: от новичка до автоматизатора", 32 когорта
+
+Дата: Декабрь 2025
