@@ -8,48 +8,38 @@ from pages.order_feed_page import OrderFeedPage
 class TestOrderFeed:
 
     @allure.title('Увеличение счетчика "Выполнено за все время" при создании заказа')
-    def test_today_counter_increases(self, authenticated_user):
-        driver = authenticated_user
-        main_page = MainPage(driver)
-        order_feed_page = OrderFeedPage(driver)
+    def test_total_counter_increases(self, authenticated_user):
+        main_page = MainPage(authenticated_user)
+        order_feed_page = OrderFeedPage(authenticated_user)
 
         order_feed_page.click_order_feed_button()
-
-        # Явное ожидание загрузки страницы ленты заказов
         order_feed_page.wait_for_page_load()
+        total_before = order_feed_page.get_total_counter()
 
-        today_before = order_feed_page.get_today_counter()
-
-        # Переход обратно в конструктор
         order_feed_page.click_constructor_button()
-        main_page.wait_for_page_load()  # Ждем загрузки главной страницы
+        main_page.wait_for_page_load()
+        main_page.make_order()
 
-        order_number = main_page.make_order()
-
-        # Переход обратно в ленту заказов
         order_feed_page.click_order_feed_button()
-        order_feed_page.wait_for_page_load()  # Ждем загрузки страницы ленты
-
-        today_after = order_feed_page.get_today_counter()
-
-        assert today_after > today_before
+        order_feed_page.wait_for_page_load()
+        assert order_feed_page.get_total_counter() > total_before
 
     @allure.title('Увеличение счетчика "Выполнено за сегодня" при создании заказа')
     def test_today_counter_increases(self, authenticated_user):
-        driver = authenticated_user
-        main_page = MainPage(driver)
-        order_feed_page = OrderFeedPage(driver)
+        main_page = MainPage(authenticated_user)
+        order_feed_page = OrderFeedPage(authenticated_user)
 
         order_feed_page.click_order_feed_button()
+        order_feed_page.wait_for_page_load()
         today_before = order_feed_page.get_today_counter()
 
         order_feed_page.click_constructor_button()
-        order_number = main_page.make_order()
+        main_page.wait_for_page_load()
+        main_page.make_order()
 
         order_feed_page.click_order_feed_button()
-        today_after = order_feed_page.get_today_counter()
-
-        assert today_after > today_before
+        order_feed_page.wait_for_page_load()
+        assert order_feed_page.get_today_counter() > today_before
 
     @allure.title('Появление номера заказа в разделе "В работе"')
     def test_order_appears_in_progress(self, authenticated_user):
