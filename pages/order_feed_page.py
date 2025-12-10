@@ -2,8 +2,9 @@ import allure
 from pages.base_page import BasePage
 from locators.order_feed_locators import OrderFeedLocators
 from locators.header_locators import HeaderLocators
-from helpers.urls import FEED
 from locators.main_page_locators import MainPageLocators
+from helpers.urls import FEED
+from helpers.data import LONG_TIMEOUT
 
 class OrderFeedPage(BasePage):
 
@@ -25,14 +26,6 @@ class OrderFeedPage(BasePage):
         return 0
 
 
-    @allure.step('Проверить наличие заказа в работе')
-    def is_order_in_progress(self, order_number):
-        return self.wait_for_text_in_element(OrderFeedLocators.ORDERS_IN_PROGRESS, order_number)
-
-    @allure.step('Нажать "Лента заказов" в шапке')
-    def click_order_feed_button(self):
-        self.click(HeaderLocators.ORDER_FEED_BUTTON)
-
     @allure.step('Нажать "Конструктор" в шапке')
     def click_constructor_button(self):
         self.click(HeaderLocators.CONSTRUCTOR_BUTTON)
@@ -40,4 +33,13 @@ class OrderFeedPage(BasePage):
     @allure.step('Дождаться загрузки страницы ленты заказов')
     def wait_for_page_load(self):
         self.wait_for_overlay_to_disappear(MainPageLocators.OVERLAY)
-        self.wait_for_element(OrderFeedLocators.PAGE_TITLE, timeout=30)
+        self.wait_for_element(OrderFeedLocators.PAGE_TITLE, timeout=LONG_TIMEOUT)
+
+    @allure.step('Проверить наличие заказа в работе')
+    def is_order_in_progress(self, order_number):
+        self.wait_for_element(OrderFeedLocators.ORDERS_IN_PROGRESS, timeout=LONG_TIMEOUT)
+        elements = self.get_all_elements(OrderFeedLocators.ORDERS_IN_PROGRESS)
+        for element in elements:
+            if element.text.strip() == order_number:
+                return True
+        return False

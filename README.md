@@ -119,6 +119,9 @@ pytest tests/ -v
 # Конкретные тесты
 pytest tests/test_constructor.py -v
 pytest tests/test_order_feed.py -v
+
+# Запуск тестов с генерацией Allure-отчетов
+pytest tests/ -v --alluredir=allure-results
 ```
 
 4. Генерация и просмотр Allure-отчета

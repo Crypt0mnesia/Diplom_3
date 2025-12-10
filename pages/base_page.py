@@ -2,26 +2,26 @@ import allure
 from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from seletools.actions import drag_and_drop
-from helpers.data import TIMEOUT
+from helpers.data import TIMEOUT, LONG_TIMEOUT
 
 
 class BasePage:
     def __init__(self, driver):
         self.driver = driver
 
-    @allure.step('Ожидать видимости элемента')
+    @allure.step('Ожидать элемент')
     def wait_for_element(self, locator, timeout=TIMEOUT):
         return WebDriverWait(self.driver, timeout).until(
             EC.visibility_of_element_located(locator)
         )
 
-    @allure.step('Ожидать исчезновения элемента')
+    @allure.step('Дождаться скрытия элемента')
     def wait_for_element_hide(self, locator, timeout=TIMEOUT):
         WebDriverWait(self.driver, timeout).until(
             EC.invisibility_of_element_located(locator)
         )
 
-    @allure.step('Нажать на элемент')
+    @allure.step('Кликнуть')
     def click(self, locator, timeout=TIMEOUT):
         element = WebDriverWait(self.driver, timeout).until(
             EC.element_to_be_clickable(locator)
@@ -34,11 +34,11 @@ class BasePage:
         element.clear()
         element.send_keys(text)
 
-    @allure.step('Получить текст элемента')
+    @allure.step('Получить текст')
     def get_text(self, locator):
         return self.wait_for_element(locator).text
 
-    @allure.step('Проверить видимость элемента')
+    @allure.step('Проверить видимость')
     def is_visible(self, locator):
         elements = self.driver.find_elements(*locator)
         if not elements:
@@ -47,39 +47,38 @@ class BasePage:
 
     @allure.step('Перетащить элемент')
     def drag_and_drop_element(self, source_locator, target_locator):
-        source = self.wait_for_element(source_locator)  # Ждем источник
-        target = self.wait_for_element(target_locator)  # Ждем цель
+        source = self.wait_for_presence(source_locator)
+        target = self.wait_for_presence(target_locator)
         drag_and_drop(self.driver, source, target)
 
-    @allure.step('Выполнить JavaScript скрипт')
-    def execute_script(self, script, *args):
-        return self.driver.execute_script(script, *args)
-
-    @allure.step('Дождаться полного исчезновения оверлея')
-    def wait_for_overlay_to_disappear(self, overlay_locator, timeout=TIMEOUT):
+    @allure.step('Дождаться оверлея')
+    def wait_for_overlay_to_disappear(self, overlay_locator, timeout=LONG_TIMEOUT):
         WebDriverWait(self.driver, timeout).until(
             EC.invisibility_of_element_located(overlay_locator)
         )
 
-    @allure.step('Кликнуть с ожиданием оверлея')
-    def safe_click(self, locator, overlay_locator=None, timeout=10):
+    @allure.step('Безопасный клик')
+    def safe_click(self, locator, overlay_locator=None, timeout=LONG_TIMEOUT):
         if overlay_locator:
             self.wait_for_overlay_to_disappear(overlay_locator, timeout)
         self.click(locator, timeout)
 
-    @allure.step('Ожидать наличия элемента в DOM')
+    @allure.step('Дождаться наличия элемента')
     def wait_for_presence(self, locator, timeout=TIMEOUT):
         return WebDriverWait(self.driver, timeout).until(
             EC.presence_of_element_located(locator)
         )
 
-    @allure.step('Дождаться появления текста в элементе')
+    @allure.step('Дождаться текста в элементе')
     def wait_for_text_in_element(self, locator, text, timeout=TIMEOUT):
         return bool(WebDriverWait(self.driver, timeout).until(
             EC.text_to_be_present_in_element(locator, text)
         ))
 
-    @allure.step('Дождаться кастомного условия')
+    @allure.step('Дождаться условия')
     def wait_for_custom_condition(self, condition, timeout=TIMEOUT):
-        from selenium.webdriver.support.wait import WebDriverWait
         return WebDriverWait(self.driver, timeout).until(condition)
+
+    @allure.step('Получить все элементы')
+    def get_all_elements(self, locator):
+        return self.driver.find_elements(*locator)
